@@ -47,6 +47,10 @@ backend/reports/
 backend/artifacts/
 backend/models/
 
+# Keep the writable production inference log in the deployment image.
+!backend/data/
+!backend/data/production_inference_logs.csv
+
 # Secrets, Environment Files & Logs
 .env
 .env.*

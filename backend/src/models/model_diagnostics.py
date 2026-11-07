@@ -247,6 +247,11 @@ def main():
             mlflow.log_metric("diagnostics_extreme_error_count", extreme_error_count)
             mlflow.log_metric("diagnostics_extreme_error_rate_pct", extreme_error_rate_pct)
             mlflow.log_metric("diagnostics_extreme_error_threshold", threshold)
+            mlflow.log_param("diagnostics_model_version", version_number)
+            mlflow.log_param("diagnostics_test_samples", len(test_df))
+            mlflow.log_param("diagnostics_iterations", 500)
+            mlflow.log_param("diagnostics_test_data_path", str(test_path))
+            mlflow.log_artifact(str(params_path), artifact_path="configuration")
 
             mlflow.log_artifact(str(residual_plot_path), artifact_path="diagnostic_plots")
             mlflow.log_artifact(str(metrics_path), artifact_path="diagnostic_reports")

@@ -389,6 +389,312 @@ class DesignSystem:
                 border-top: 1px solid rgba(70, 105, 150, 0.25) !important;
                 margin: 16px 0 !important;
             }
+
+            /* ── Tabs Navigation Styling ── */
+            div[data-testid="stTabs"] {
+                margin-top: 10px;
+                margin-bottom: 20px;
+            }
+
+            div[data-testid="stTabs"] button[role="tab"] {
+                font-family: 'Outfit', sans-serif !important;
+                font-size: 1.05rem !important;
+                font-weight: 600 !important;
+                color: #94a3b8 !important;
+                background-color: transparent !important;
+                border: none !important;
+                padding: 10px 22px !important;
+                border-bottom: 2px solid transparent !important;
+                transition: all 0.2s ease-in-out !important;
+            }
+
+            div[data-testid="stTabs"] button[role="tab"]:hover {
+                color: #e2e8f0 !important;
+                background-color: rgba(30, 45, 75, 0.25) !important;
+                border-radius: 8px 8px 0 0 !important;
+            }
+
+            div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+                color: #60a5fa !important;
+                border-bottom: 3px solid #3b82f6 !important;
+                background: linear-gradient(180deg, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0.18) 100%) !important;
+                border-radius: 8px 8px 0 0 !important;
+            }
+
+            /* ── Explainable AI (XAI) Cards & Badges ── */
+            .xai-hero-banner {
+                padding: 18px 24px;
+                background: linear-gradient(135deg, rgba(20, 32, 60, 0.85) 0%, rgba(13, 20, 36, 0.95) 100%);
+                border: 1px solid rgba(96, 165, 250, 0.35);
+                border-radius: 14px;
+                margin-bottom: 20px;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            }
+
+            .xai-hero-title {
+                font-family: 'Outfit', sans-serif;
+                font-size: 1.45rem;
+                font-weight: 700;
+                color: #f1f5f9;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .xai-hero-sub {
+                color: #94a3b8;
+                font-size: 0.92rem;
+                margin-top: 5px;
+                line-height: 1.5;
+            }
+
+            .xai-summary-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin-bottom: 22px;
+            }
+
+            .xai-summary-card {
+                padding: 16px 20px;
+                border-radius: 12px;
+                background: rgba(15, 23, 42, 0.8);
+                border: 1px solid rgba(70, 105, 150, 0.3);
+                text-align: center;
+            }
+
+            .xai-summary-card.highlight {
+                background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(30, 58, 138, 0.25) 100%);
+                border-color: rgba(96, 165, 250, 0.5);
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+            }
+
+            .xai-card-title {
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: #94a3b8;
+                margin-bottom: 6px;
+                font-weight: 600;
+            }
+
+            .xai-card-value {
+                font-family: 'Outfit', sans-serif;
+                font-size: 2.1rem;
+                font-weight: 700;
+                color: #ffffff;
+            }
+
+            .xai-card-sub {
+                font-size: 0.8rem;
+                color: #64748b;
+                margin-top: 3px;
+            }
+
+            /* Attribution Waterfall Bar Rows */
+            .attribution-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 16px;
+                border-radius: 10px;
+                background: rgba(15, 23, 42, 0.7);
+                border: 1px solid rgba(70, 105, 150, 0.25);
+                margin-bottom: 10px;
+                transition: all 0.2s ease;
+            }
+
+            .attribution-item:hover {
+                border-color: rgba(96, 165, 250, 0.4);
+                transform: translateX(3px);
+                background: rgba(22, 33, 58, 0.8);
+            }
+
+            .attribution-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .attr-icon {
+                font-size: 1.35rem;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 8px;
+                background: rgba(30, 45, 75, 0.5);
+            }
+
+            .attr-name {
+                font-family: 'Outfit', sans-serif;
+                font-size: 0.98rem;
+                font-weight: 600;
+                color: #f1f5f9;
+            }
+
+            .attr-desc {
+                font-size: 0.8rem;
+                color: #64748b;
+            }
+
+            .attr-val-badge {
+                padding: 2px 8px;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                font-weight: 500;
+                background: rgba(51, 65, 85, 0.4);
+                color: #cbd5e1;
+                border: 1px solid rgba(100, 116, 139, 0.3);
+            }
+
+            .attr-impact-pill {
+                padding: 4px 12px;
+                border-radius: 8px;
+                font-family: 'Outfit', sans-serif;
+                font-size: 0.95rem;
+                font-weight: 700;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .attr-impact-pill.delay {
+                background: rgba(239, 68, 68, 0.15);
+                color: #f87171;
+                border: 1px solid rgba(239, 68, 68, 0.35);
+            }
+
+            .attr-impact-pill.speedup {
+                background: rgba(16, 185, 129, 0.15);
+                color: #34d399;
+                border: 1px solid rgba(16, 185, 129, 0.35);
+            }
+
+            /* What-If Counterfactual Sandbox Card */
+            .what-if-box {
+                padding: 20px;
+                border-radius: 14px;
+                background: linear-gradient(180deg, rgba(16, 26, 48, 0.85) 0%, rgba(10, 17, 32, 0.95) 100%);
+                border: 1px solid rgba(96, 165, 250, 0.3);
+            }
+
+            .xai-counterfactual-result {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1.5fr;
+                gap: 18px;
+                align-items: center;
+                margin-top: 18px;
+                padding: 18px 22px;
+                border-radius: 14px;
+                background: linear-gradient(135deg, rgba(30, 64, 175, 0.24), rgba(15, 23, 42, 0.9));
+                border: 1px solid rgba(96, 165, 250, 0.4);
+                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+            }
+
+            @media (max-width: 800px) {
+                .xai-counterfactual-result {
+                    grid-template-columns: 1fr;
+                }
+            }
+            /* Evidently AI Monitoring & Drift Styles */
+            .drift-status-banner {
+                padding: 18px 24px;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 22px;
+                backdrop-filter: blur(12px);
+            }
+
+            .drift-status-banner.healthy {
+                background: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(15, 23, 42, 0.85) 100%);
+                border: 1px solid rgba(52, 211, 153, 0.4);
+                box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+            }
+
+            .drift-status-banner.drifted {
+                background: linear-gradient(135deg, rgba(127, 29, 29, 0.5) 0%, rgba(15, 23, 42, 0.85) 100%);
+                border: 1px solid rgba(248, 113, 113, 0.5);
+                box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
+            }
+
+            .drift-banner-text {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .drift-banner-title {
+                font-family: 'Outfit', sans-serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .drift-banner-title.healthy {
+                color: #34d399;
+            }
+
+            .drift-banner-title.drifted {
+                color: #f87171;
+            }
+
+            .drift-banner-desc {
+                font-size: 0.88rem;
+                color: #94a3b8;
+            }
+
+            .drift-pill {
+                padding: 4px 10px;
+                border-radius: 6px;
+                font-family: 'Outfit', sans-serif;
+                font-size: 0.78rem;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                text-transform: uppercase;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+
+            .drift-pill.drifted {
+                background: rgba(239, 68, 68, 0.2);
+                color: #fca5a5;
+                border: 1px solid rgba(239, 68, 68, 0.4);
+            }
+
+            .drift-pill.stable {
+                background: rgba(16, 185, 129, 0.2);
+                color: #6ee7b7;
+                border: 1px solid rgba(16, 185, 129, 0.4);
+            }
+
+            .drift-sim-box {
+                padding: 20px;
+                border-radius: 14px;
+                background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.95) 100%);
+                border: 1px solid rgba(147, 197, 253, 0.25);
+                margin-top: 15px;
+                margin-bottom: 25px;
+            }
+
+            .csv-log-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 6px;
+                background: rgba(30, 41, 59, 0.6);
+                border: 1px solid rgba(71, 85, 105, 0.4);
+                color: #cbd5e1;
+                font-size: 0.8rem;
+                font-family: monospace;
+            }
         </style>
         """
 

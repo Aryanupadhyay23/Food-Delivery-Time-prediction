@@ -1,9 +1,17 @@
 import os
+import sys
 import json
 import logging
 import subprocess
 from pathlib import Path
 from datetime import datetime
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 try:
     from dotenv import load_dotenv
     _repo_root = Path(__file__).resolve().parents[3]

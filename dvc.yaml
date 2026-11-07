@@ -46,6 +46,8 @@ stages:
     metrics:
       - backend/reports/metrics.json:
           cache: false
+      - backend/reports/shap_global_importance.json:
+          cache: false
 
   model_diagnostics:
     cmd: python backend/src/models/model_diagnostics.py

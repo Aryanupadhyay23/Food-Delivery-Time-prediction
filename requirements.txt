@@ -1,0 +1,2 @@
+# Main requirements pointing to production container dependencies
+-r docker-requirements.txt

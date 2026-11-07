@@ -43,23 +43,7 @@ def time_of_day(time_str) -> str:
 # ── Feature Engineering ───────────────────────────────────────────────────────
 
 def extract_city_features(df: pd.DataFrame) -> pd.DataFrame:
-    city_mapping = {
-        'DEH': 'dehradun', 'KOC': 'kochi',    'PUNE': 'pune',
-        'LUDH': 'ludhiana', 'KNP': 'kanpur',  'MUM': 'mumbai',
-        'MYS': 'mysore',   'HYD': 'hyderabad','KOL': 'kolkata',
-        'RANCHI': 'ranchi', 'COIMB': 'coimbatore', 'CHEN': 'chennai',
-        'JAP': 'jaipur',   'SUR': 'surat',    'BANG': 'bangalore',
-        'GOA': 'goa',      'AURG': 'aurangabad', 'AGR': 'agra',
-        'VAD': 'vadodara', 'ALH': 'prayagraj', 'BHP': 'bhopal', 'INDO': 'indore'
-    }
-    if "Delivery_person_ID" in df.columns:
-        df["city_name"] = (
-            df["Delivery_person_ID"]
-            .astype(str)
-            .str.split("RES")
-            .str[0]
-            .replace(city_mapping)
-        )
+    """Create city_type directly from the user-selected delivery area category."""
     if "City" in df.columns:
         df["city_type"] = df["City"].astype(str).str.strip().str.lower()
     return df
@@ -97,10 +81,10 @@ def compute_haversine(df: pd.DataFrame) -> pd.DataFrame:
         return df
 
     R = 6371.0
-    lat1 = np.radians(df["Restaurant_latitude"].abs())
-    lon1 = np.radians(df["Restaurant_longitude"].abs())
-    lat2 = np.radians(df["Delivery_location_latitude"].abs())
-    lon2 = np.radians(df["Delivery_location_longitude"].abs())
+    lat1 = np.radians(df["Restaurant_latitude"])
+    lon1 = np.radians(df["Restaurant_longitude"])
+    lat2 = np.radians(df["Delivery_location_latitude"])
+    lon2 = np.radians(df["Delivery_location_longitude"])
 
     a = (
         np.sin((lat2 - lat1) / 2) ** 2
@@ -128,7 +112,7 @@ def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
     cols = [
         "ID", "Delivery_person_ID", "rider_id",
         "Time_Orderd", "Time_Order_picked",
-        "City", "city_name",
+        "City",
         "Restaurant_latitude", "Restaurant_longitude",
         "Delivery_location_latitude", "Delivery_location_longitude",
         "Order_Date", "order_date",

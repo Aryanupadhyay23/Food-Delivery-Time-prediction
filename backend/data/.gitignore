@@ -12,3 +12,4 @@
 !.gitignore
 !.gitkeep
 !**/.gitkeep
+!production_inference_logs.csv

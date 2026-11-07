@@ -214,6 +214,11 @@ def main():
             mlflow.log_param("features_count", X_train.shape[1])
             mlflow.log_param("target_name", TARGET)
             mlflow.log_param("git_commit", get_git_commit())
+            mlflow.log_param("train_data_path", str(train_path))
+            mlflow.log_param("preprocessor_path", str(preprocessor_path))
+            mlflow.log_artifact(str(params_path), artifact_path="configuration")
+            if preprocessor_path.exists():
+                mlflow.log_artifact(str(preprocessor_path), artifact_path="preprocessing")
 
             # ------------------------------------------------------------------
             # Model Fitting with Latency Profiling

@@ -72,8 +72,10 @@ COPY --from=builder /opt/venv /opt/venv
 # Copy runtime inference serving layer & frontend application with proper ownership
 COPY --chown=appuser:appuser backend/main.py ./backend/main.py
 COPY --chown=appuser:appuser backend/utility_files ./backend/utility_files
+COPY --chown=appuser:appuser backend/data/production_inference_logs.csv ./backend/data/production_inference_logs.csv
 COPY --chown=appuser:appuser frontend ./frontend
 COPY --chown=appuser:appuser deploy/scripts/start.sh ./start.sh
+RUN mkdir -p ./backend/reports && chown -R appuser:appuser ./backend/data ./backend/reports
 RUN chmod +x ./start.sh
 
 # Run as non-root user

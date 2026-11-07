@@ -1,0 +1,125 @@
+{
+  "status": "success",
+  "schema_version": "input_features_only_v1",
+  "dataset_drift": false,
+  "drift_share": 0.0,
+  "drift_share_pct": 0.0,
+  "number_of_drifted_features": 0,
+  "total_monitored_features": 11,
+  "current_sample_size": 100,
+  "reference_sample_size": 400,
+  "evaluated_at": "2026-11-07 10:38:45",
+  "features": [
+    {
+      "column_name": "festival",
+      "display_name": "Festival Surge",
+      "icon": "\ud83c\udf89",
+      "feature_type": "Categorical",
+      "drift_detected": false,
+      "drift_score": 0.0643,
+      "stattest_name": "Z-test p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "multiple_deliveries",
+      "display_name": "Batched Deliveries",
+      "icon": "\ud83d\udce6",
+      "feature_type": "Numerical",
+      "drift_detected": false,
+      "drift_score": 0.1742,
+      "stattest_name": "chi-square p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "traffic_density",
+      "display_name": "Traffic Density",
+      "icon": "\ud83d\udea6",
+      "feature_type": "Categorical",
+      "drift_detected": false,
+      "drift_score": 0.2326,
+      "stattest_name": "chi-square p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "weather",
+      "display_name": "Weather Condition",
+      "icon": "\ud83c\udf27\ufe0f",
+      "feature_type": "Categorical",
+      "drift_detected": false,
+      "drift_score": 0.2986,
+      "stattest_name": "chi-square p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "vehicle_condition",
+      "display_name": "Vehicle Condition",
+      "icon": "\ud83d\udef5",
+      "feature_type": "Numerical",
+      "drift_detected": false,
+      "drift_score": 0.4951,
+      "stattest_name": "chi-square p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "order_type",
+      "display_name": "Order Category",
+      "icon": "\ud83c\udf54",
+      "feature_type": "Categorical",
+      "drift_detected": false,
+      "drift_score": 0.7237,
+      "stattest_name": "chi-square p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "vehicle_type",
+      "display_name": "Vehicle Mobility",
+      "icon": "\ud83c\udfcd\ufe0f",
+      "feature_type": "Categorical",
+      "drift_detected": false,
+      "drift_score": 0.7358,
+      "stattest_name": "chi-square p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "city_type",
+      "display_name": "Delivery Area Type",
+      "icon": "\ud83c\udfd9\ufe0f",
+      "feature_type": "Categorical",
+      "drift_detected": false,
+      "drift_score": 0.7905,
+      "stattest_name": "Z-test p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "rider_ratings",
+      "display_name": "Rider Rating",
+      "icon": "\u2b50",
+      "feature_type": "Numerical",
+      "drift_detected": false,
+      "drift_score": 0.8131,
+      "stattest_name": "K-S p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "rider_age",
+      "display_name": "Rider Age",
+      "icon": "\ud83d\udc64",
+      "feature_type": "Numerical",
+      "drift_detected": false,
+      "drift_score": 0.9464,
+      "stattest_name": "K-S p_value",
+      "threshold": 0.05
+    },
+    {
+      "column_name": "distance",
+      "display_name": "Trip Distance (km)",
+      "icon": "\ud83d\udccf",
+      "feature_type": "Numerical",
+      "drift_detected": false,
+      "drift_score": 0.9993,
+      "stattest_name": "K-S p_value",
+      "threshold": 0.05
+    }
+  ],
+  "report_html_available": true
+}

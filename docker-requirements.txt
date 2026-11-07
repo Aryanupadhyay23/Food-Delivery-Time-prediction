@@ -1,30 +1,28 @@
-# ==============================================================================
-# Docker Production Runtime Dependencies (Slim Image)
-# Only modules strictly required to serve FastAPI & Streamlit UI
-# ==============================================================================
+# Production runtime only: FastAPI, Streamlit, inference, SHAP, and Evidently
 
-# Web Framework & Serving
-fastapi>=0.115.6
-starlette>=1.5.0
+# Web/API runtime
+fastapi==0.115.6
+starlette==0.41.3
 uvicorn==0.34.0
 pydantic==2.10.4
+streamlit==1.41.1
+requests==2.32.3
 
-# Frontend UI & Client
-streamlit>=1.30.0
-requests>=2.31.0
-
-# Inference Pipeline Runtime & Stacking Regressor
+# Model inference compatibility (matches the registered MLflow model)
 numpy==1.26.4
 pandas==2.2.3
+pyarrow==18.1.0
 scikit-learn==1.5.2
-scipy>=1.13.0
+scipy==1.17.1
 lightgbm==4.6.0
 joblib==1.4.2
-psutil>=5.9.0
+psutil==6.1.1
 
-# Configuration & Environment
-python-dotenv>=1.0.0
+# Runtime explainability and monitoring
+shap==0.54.1
+evidently==0.7.23
 
-# Remote Model Registry Access (MLflow & DagsHub)
+# Configuration and model registry access
+python-dotenv==1.0.1
 mlflow==2.19.0
-dagshub>=0.3.38
+dagshub==0.3.38

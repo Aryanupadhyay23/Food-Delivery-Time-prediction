@@ -90,6 +90,10 @@ backend/data/**
 !backend/data/**/*.dvc
 !backend/data/**/.gitignore
 !backend/data/**/.gitkeep
+# Keep the production inference log under version control so deployments have
+# the expected path. Training and raw data remain ignored.
+!backend/data/
+!backend/data/production_inference_logs.csv
 !backend/src/data/**
 
 # Ignore serialized models and preprocessors (managed via DVC / MLflow)
