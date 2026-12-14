@@ -45,7 +45,7 @@ try:
 except ImportError:
     pass
 
-try:
+if __package__ == "backend":
     from backend.utility_files.inference_transformer import prepare_inference_input
     from backend.utility_files.explainer import DeliveryTimeExplainer, get_default_global_importance
     from backend.utility_files.drift_detector import (
@@ -56,7 +56,7 @@ try:
         get_drift_html_content,
         get_recent_inference_logs
     )
-except ImportError:
+else:
     from utility_files.inference_transformer import prepare_inference_input
     from utility_files.explainer import DeliveryTimeExplainer, get_default_global_importance
     from utility_files.drift_detector import (

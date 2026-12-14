@@ -21,9 +21,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r docker-requirements.txt && \
     find /opt/venv -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true && \
     find /opt/venv -type f -name "*.pyc" -delete || true && \
-    find /opt/venv -type f -name "*.pyo" -delete || true && \
-    find /opt/venv -type d -name "tests" -exec rm -rf {} + 2>/dev/null || true && \
-    find /opt/venv -type d -name "test" -exec rm -rf {} + 2>/dev/null || true
+    find /opt/venv -type f -name "*.pyo" -delete || true
 
 # Stage 2: Minimal Runtime - Ultra-Slim Production Image
 FROM python:3.12-slim AS runtime
@@ -70,6 +68,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /opt/venv /opt/venv
 
 # Copy runtime inference serving layer & frontend application with proper ownership
+COPY --chown=appuser:appuser backend/__init__.py ./backend/__init__.py
 COPY --chown=appuser:appuser backend/main.py ./backend/main.py
 COPY --chown=appuser:appuser backend/utility_files ./backend/utility_files
 COPY --chown=appuser:appuser backend/data/production_inference_logs.csv ./backend/data/production_inference_logs.csv
