@@ -101,13 +101,13 @@ stages:
       size: 995
     - path: backend/src/models/model_training.py
       hash: md5
-      md5: 43021e15b48d38cba099deb0391392c6
-      size: 11204
+      md5: e53d319996864d7049a4226b4fd57a9f
+      size: 11559
     outs:
     - path: backend/models/stacking_lgb_rf_pipeline.joblib
       hash: md5
-      md5: fd8cfda227a5977e5d756b41b7a06a1c
-      size: 105774510
+      md5: 3e59fa071b815f5d667e9f8cdfdb2ed0
+      size: 105778910
   model_evaluation:
     cmd: python backend/src/models/model_evaluation.py
     deps:
@@ -121,17 +121,21 @@ stages:
       size: 3001882
     - path: backend/models/stacking_lgb_rf_pipeline.joblib
       hash: md5
-      md5: fd8cfda227a5977e5d756b41b7a06a1c
-      size: 105774510
+      md5: 3e59fa071b815f5d667e9f8cdfdb2ed0
+      size: 105778910
     - path: backend/src/models/model_evaluation.py
       hash: md5
-      md5: dd3cd386a6d8e0c71c3244c5334fb76d
-      size: 7193
+      md5: ca857608152bc9f526c970f4073ba114
+      size: 16587
     outs:
     - path: backend/reports/metrics.json
       hash: md5
-      md5: 6b1964dc06368eb7222bb86d6eac3b00
-      size: 1003
+      md5: d3e31012454335ec7445f18d979fcef2
+      size: 1005
+    - path: backend/reports/shap_global_importance.json
+      hash: md5
+      md5: be96cca1cdd9fd8f18a5ddf0331cbc4b
+      size: 5045
   model_diagnostics:
     cmd: python backend/src/models/model_diagnostics.py
     deps:
@@ -141,23 +145,23 @@ stages:
       size: 751059
     - path: backend/models/stacking_lgb_rf_pipeline.joblib
       hash: md5
-      md5: fd8cfda227a5977e5d756b41b7a06a1c
-      size: 105774510
+      md5: 3e59fa071b815f5d667e9f8cdfdb2ed0
+      size: 105778910
     - path: backend/params.yaml
       hash: md5
       md5: 24fc8f7f850ee630001ad9ade2e95c92
       size: 995
     - path: backend/src/models/model_diagnostics.py
       hash: md5
-      md5: 881fe4dada7d026ed3edb892fac99019
-      size: 9223
+      md5: 11387df1de3ebbe9f528158f8f9782b7
+      size: 9585
     outs:
     - path: backend/reports/diagnostics
       hash: md5
-      md5: f338c027445edbc59ec87fbbfdfd490c.dir
-      size: 234965
+      md5: 45aa2da0976c0a770a75fe1289b465b0.dir
+      size: 232227
       nfiles: 1
     - path: backend/reports/diagnostics_metrics.json
       hash: md5
-      md5: 181085ef5c94646566955fef082c4b89
-      size: 348
+      md5: 6f2520569ba8ab9be16a5e22aa2cdcf6
+      size: 346
