@@ -3,6 +3,8 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.30+-FF4B4B.svg?style=flat&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![SHAP](https://img.shields.io/badge/SHAP-Explainable_AI-FF6F00.svg?style=flat)](https://shap.readthedocs.io/)
+[![Evidently AI](https://img.shields.io/badge/Evidently_AI-Drift_Monitoring-5B51D8.svg?style=flat)](https://www.evidentlyai.com/)
 [![MLflow](https://img.shields.io/badge/MLflow-Registry-0194E2.svg?style=flat&logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![DVC](https://img.shields.io/badge/DVC-S3_Remote-945DD6.svg?style=flat&logo=dvc&logoColor=white)](https://dvc.org/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
@@ -11,7 +13,7 @@
 
 An enterprise-grade, production-tested Machine Learning Operations (MLOps) platform predicting food delivery durations using an ensemble **Stacking Regressor** (LightGBM + Random Forest + Decision Tree meta-learner). 
 
-The platform features automated data versioning via DVC with AWS S3, experiment tracking and model governance via DagsHub MLflow Model Registry, a decoupled FastAPI backend and Streamlit UI, multi-stage containerization with OS-level memory optimization, and fully automated CI/CD deployment to AWS EC2 via AWS CodeDeploy.
+The platform features automated data versioning via DVC with AWS S3, experiment tracking and model governance via DagsHub MLflow Model Registry, real-time **Explainable AI (SHAP)** factor attribution, continuous **Production Drift Monitoring (Evidently AI)**, a decoupled FastAPI backend and multi-tab Streamlit UI, multi-stage containerization with OS-level memory optimization, and fully automated CI/CD deployment to AWS EC2 via AWS CodeDeploy.
 
 ---
 
@@ -65,16 +67,32 @@ The platform features automated data versioning via DVC with AWS S3, experiment 
  │   │                      PRODUCTION DOCKER CONTAINER                               │   │
  │   │                                                                                │   │
  │   │   ┌───────────────────────────┐    Internal HTTP   ┌────────────────────────┐  │   │
- │   │   │  Streamlit Prediction UI  │  ────────────────> │     FastAPI Engine     │  │   │
- │   │   │        (Port 8510)        │                    │      (Port 8080)       │  │   │
- │   │   │  --baseUrlPath=           │                    │  --root-path=          │  │   │
- │   │   │  food-delivery            │                    │  /food-delivery-backend│  │   │
+ │   │   │  Streamlit Studio UI      │  ────────────────> │     FastAPI Engine     │  │   │
+ │   │   │  - Tab 1: Live Prediction │                    │      (Port 8080)       │  │   │
+ │   │   │  - Tab 2: SHAP XAI Engine │                    │  - /predict            │  │   │
+ │   │   │  - Tab 3: Drift Monitoring│                    │  - /explain            │  │   │
+ │   │   │  --baseUrlPath=           │                    │  - /monitoring/*       │  │   │
+ │   │   │  food-delivery            │                    │  --root-path=          │  │   │
+ │   │   │        (Port 8510)        │                    │  /food-delivery-backend│  │   │
  │   │   └───────────────────────────┘                    └───────────┬────────────┘  │   │
  │   │                                                                │               │   │
- │   │                                                                ▼               │   │
- │   │                                                     MLflow In-Memory Model     │   │
- │   │                                                     (Pure Remote Registry)     │   │
- │   │                                                     jemalloc + malloc_trim     │   │
+ │   │                                ┌───────────────────────────────┼───────────┐   │   │
+ │   │                                ▼                               ▼           │   │   │
+ │   │                     ┌────────────────────┐          ┌────────────────────┐ │   │   │
+ │   │                     │  SHAP XAI Engine   │          │ Evidently AI Engine│ │   │   │
+ │   │                     │  Permutation SHAP  │          │ Covariate & Target │ │   │   │
+ │   │                     │  Local Attribution │          │ Drift Detection    │ │   │   │
+ │   │                     └────────────────────┘          └──────────┬─────────┘ │   │   │
+ │   │                                                                │           │   │   │
+ │   │                                                                ▼           │   │   │
+ │   │                                                      production_inference_ │   │   │
+ │   │                                                      logs.csv (Audit Log)  │   │   │
+ │   │                                                                            │   │   │
+ │   │                                                                ▼           │   │   │
+ │   │                                                     MLflow In-Memory Model │   │   │
+ │   │                                                     (Pure Remote Registry) │   │   │
+ │   │                                                     jemalloc + malloc_trim │   │   │
+ │   │                                └───────────────────────────────────────────┘   │   │
  │   └────────────────────────────────────────────────────────────────────────────────┘   │
  └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -114,6 +132,16 @@ The platform features automated data versioning via DVC with AWS S3, experiment 
 7. **Dynamic AWS Identity CI/CD**:
    - GitHub Actions workflow dynamically resolves AWS Account ID using `steps.login-ecr.outputs.registry` and `aws sts get-caller-identity`, ensuring seamless execution regardless of differing local and runner AWS accounts.
 
+8. **Explainable AI (SHAP Permutation Explainer)**:
+   - Evaluates the complete ensemble Stacking Regressor in transformed feature space to compute model-agnostic SHAP values.
+   - Decomposes live order predictions into calibrated minute-by-minute positive delays (e.g. traffic gridlock, weather storms) and speedup contributions (e.g. pristine vehicle, short distance).
+   - Generates beeswarm plots, global importance rankings, and sample waterfall visualizations during model evaluation.
+
+9. **Production Drift Monitoring (Evidently AI)**:
+   - Synchronously logs all live inference requests to `backend/data/production_inference_logs.csv` across 12 monitored features and ETA predictions.
+   - Computes statistical covariate drift (Wasserstein distance, Kolmogorov-Smirnov, Jensen-Shannon) between live traffic and reference training distributions.
+   - Serves an interactive Evidently HTML report dashboard and high-level summary metrics directly through the API and Streamlit UI.
+
 ---
 
 ## 📂 Repository Structure
@@ -121,13 +149,19 @@ The platform features automated data versioning via DVC with AWS S3, experiment 
 ```text
 .
 ├── backend/
-│   ├── artifacts/                    # Serialized preprocessor pipeline
+│   ├── artifacts/                    # Serialized preprocessor pipeline & global SHAP rankings
 │   ├── data/
 │   │   ├── raw/                      # Versioned raw data (DVC pointer)
-│   │   └── processed/                # Processed train/test data splits
+│   │   ├── processed/                # Processed train/test data splits
+│   │   └── production_inference_logs.csv # Live inference audit log for drift detection
 │   ├── models/                       # Local training output directory
 │   ├── notebooks/                    # Exploratory data analysis & tuning notebooks
-│   ├── reports/                      # Evaluation and diagnostic metrics
+│   ├── reports/                      # Evaluation, diagnostic, SHAP & Evidently drift reports
+│   │   ├── evidently_drift_report.html
+│   │   ├── evidently_drift_metrics.json
+│   │   ├── shap_beeswarm.png
+│   │   ├── shap_feature_importance.png
+│   │   └── shap_global_importance.json
 │   ├── src/
 │   │   ├── data/
 │   │   │   └── data_cleaning.py      # Missing value handling, outlier filtering & format normalization
@@ -137,12 +171,14 @@ The platform features automated data versioning via DVC with AWS S3, experiment 
 │   │   └── models/
 │   │       ├── mlflow_utils.py       # MLflow & DagsHub run orchestration & lifecycle helpers
 │   │       ├── model_training.py     # LightGBM + Random Forest Stacking Regressor training
-│   │       ├── model_evaluation.py   # Test set evaluation (R², MAE, RMSE, error distribution)
+│   │       ├── model_evaluation.py   # Test set evaluation, SHAP artifacts & MLflow logging
 │   │       ├── model_diagnostics.py  # Inference latency testing & extreme residual analysis
 │   │       ├── promote_to_staging.py # Automated governance gate (staging validation)
 │   │       └── promote_to_production.py # Staging-to-production promotion in MLflow Registry
 │   ├── utility_files/
-│   │   └── inference_transformer.py  # Production inference feature transformer (Haversine & time features)
+│   │   ├── inference_transformer.py  # Production inference feature transformer (Haversine & time features)
+│   │   ├── explainer.py              # SHAP Permutation Explainer engine for local & global attributions
+│   │   └── drift_detector.py         # Evidently AI drift detection engine & inference logger
 │   ├── main.py                       # Asynchronous FastAPI service (Port 8080, root-path /food-delivery-backend)
 │   └── params.yaml                   # Hyperparameters, random seeds & promotion gate thresholds
 ├── frontend/
@@ -374,18 +410,138 @@ curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/predict/b
 }
 ```
 
+### 5. Explain Order Delivery Duration (SHAP XAI)
+```bash
+curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/explain" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "Restaurant_latitude": 19.0760,
+    "Restaurant_longitude": 72.8777,
+    "Delivery_location_latitude": 19.1200,
+    "Delivery_location_longitude": 72.9000,
+    "Delivery_person_Age": 28.0,
+    "Delivery_person_Ratings": 4.8,
+    "Delivery_person_ID": "MUMRES12345",
+    "Type_of_vehicle": "motorcycle",
+    "Vehicle_condition": 2,
+    "multiple_deliveries": 0.0,
+    "Weather_conditions": "Sunny",
+    "Road_traffic_density": "High",
+    "Festival": "No",
+    "City": "Metropolitian",
+    "ID": "ORD_001",
+    "Type_of_order": "Meal",
+    "Order_Date": "08-11-2026",
+    "Time_Orderd": "19:30"
+  }'
+```
+**Response**:
+```json
+{
+  "estimated_delivery_minutes": 27.8,
+  "explanation": {
+    "predicted_time_minutes": 27.8,
+    "base_value_minutes": 25.4,
+    "net_impact_minutes": 2.4,
+    "attributions": [
+      {
+        "category": "traffic_density",
+        "name": "Road Traffic Density",
+        "icon": "🚦",
+        "impact_minutes": 4.12,
+        "direction": "delay",
+        "description": "Congestion and traffic jam delays along the transit corridor"
+      },
+      {
+        "category": "distance",
+        "name": "Route Distance",
+        "icon": "📏",
+        "impact_minutes": -1.72,
+        "direction": "speedup",
+        "description": "Travel distance from pickup restaurant to customer doorstep"
+      }
+    ],
+    "delay_factors": ["Road Traffic Density"],
+    "speedup_factors": ["Route Distance"],
+    "top_driver": "Road Traffic Density"
+  }
+}
+```
+
+### 6. Global Feature Importance Rankings
+```bash
+curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/explain/global"
+```
+
+### 7. Evidently AI Data Drift Summary
+```bash
+curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/drift-summary"
+```
+**Response**:
+```json
+{
+  "status": "success",
+  "dataset_drift_detected": false,
+  "drift_share": 0.083,
+  "drifted_features_count": 1,
+  "total_monitored_features": 12,
+  "monitored_records_count": 72,
+  "column_drift": {
+    "traffic_density": {
+      "drift_detected": false,
+      "drift_score": 0.12,
+      "stat_test": "Wasserstein distance"
+    }
+  }
+}
+```
+
+### 8. Interactive Evidently AI HTML Report
+```bash
+curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/drift-report-html"
+```
+*Returns the complete, interactive standalone HTML report.*
+
+### 9. Production Inference Audit Logs
+```bash
+curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/logs?limit=10"
+```
+
+### 10. Simulate Production Drift (Scenario Testing)
+```bash
+curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/simulate-drift" \
+  -H "Content-Type: application/json" \
+  -d '{"scenario": "monsoon_flood", "count": 35}'
+```
+*Scenarios available: `monsoon_flood`, `festival_surge`, `ev_fleet_shift`, `reset_baseline`.*
+
 ---
 
 ## 🎨 Streamlit Prediction Studio
 
 Access the interactive frontend at **[https://aryan-projects.duckdns.org/food-delivery/](https://aryan-projects.duckdns.org/food-delivery/)**.
 
-### Features:
+The UI is divided into 3 specialized operational modules:
+
+### 🚀 Tab 1: Live Delivery Prediction
 - **Interactive City & Route Selector**: Preset coordinate registries for top metropolitan hubs (Bangalore, Mumbai, Delhi, Hyderabad, Pune, Kolkata, Chennai).
 - **Interactive Route Map**: Visualizes restaurant origin, delivery destination, and Haversine distance straight line or road corridor.
 - **Fleet & Driver Profiling**: Real-time sliders for rider age, partner rating, vehicle condition, and active parallel orders.
 - **Environmental Modifiers**: Toggle weather dynamics (Sunny, Stormy, Sandstorms, Fog, Windy) and traffic density (Low, Medium, High, Jam).
 - **Instant Inference Display**: Displays estimated delivery minutes with traffic delta and status badges.
+
+### 🔍 Tab 2: Explainable AI (XAI Engine)
+- **Order-Level Factor Breakdown**: Axiomatic Permutation SHAP analysis highlighting minute-by-minute delay drivers (red) vs. speedup factors (green).
+- **Net Impact Analysis**: Compares predicted ETA against the 25.4-minute historical dataset baseline.
+- **Global Feature Hierarchy**: Interactive importance rankings showcasing macro fleet influences (Traffic Density, Trip Distance, Partner Ratings).
+- **Interactive What-If Scenario Lab**: Modify live conditions (e.g., clear weather vs. stormy) and immediately inspect how the model's prediction and factor attributions react.
+
+### 📊 Tab 3: Drift & Production Monitoring
+- **Evidently AI Dashboard**: Real-time covariate drift analysis comparing live inference requests against baseline training distributions across 12 monitored features.
+- **Drift Health Badges**: Clear visual status indicators (Dataset Drift Detected / Stable, Drift Share %, Monitored Sample Count).
+- **Interactive Evidently HTML View**: Embeds the full interactive Evidently report with statistical distribution plots and p-value metrics.
+- **Live Inference Log Audit**: Real-time table streaming records saved to `backend/data/production_inference_logs.csv`.
+- **Synthetic Drift Injection Console**: One-click chaos simulation to test alerting under monsoon floods, holiday surges, or EV fleet migration scenarios.
 
 ---
 

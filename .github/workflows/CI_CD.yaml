@@ -11,7 +11,7 @@ permissions:
 
 env:
   # Set to "true" to run CI/CD, or set to "false" to turn off the entire CI/CD
-  ENABLE_CI_CD: "false"
+  ENABLE_CI_CD: "yes"
 
   AWS_REGION: ap-southeast-2
   ECR_REPOSITORY: food_delivery_time_prediction
@@ -33,7 +33,7 @@ jobs:
       - name: Evaluate Master Switch
         id: check
         run: |
-          if [ "${{ env.ENABLE_CI_CD }}" = "true" ]; then
+          if [ "${{ env.ENABLE_CI_CD }}" = "true" ] || [ "${{ env.ENABLE_CI_CD }}" = "yes" ]; then
             echo "CI/CD is ENABLED"
             echo "enabled=true" >> $GITHUB_OUTPUT
           else
@@ -123,6 +123,13 @@ jobs:
         run: |
           python backend/src/models/promote_to_production.py
 
+      - name: Upload Reference Data for Runtime Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-train-data
+          path: backend/data/processed/train.csv
+          retention-days: 1
+
 
   cd:
     name: CD - Build Test Push Deploy
@@ -133,6 +140,12 @@ jobs:
 
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Download Reference Data for Runtime Image
+        uses: actions/download-artifact@v4
+        with:
+          name: reference-train-data
+          path: backend/data/processed
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4

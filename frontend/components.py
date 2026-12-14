@@ -3,10 +3,8 @@ import streamlit as st
 import streamlit.components.v1 as components_v1
 
 try:
-    from frontend.state import SessionStateManager
     from frontend.utils import TimeWindowUtility
 except ImportError:
-    from state import SessionStateManager
     from utils import TimeWindowUtility
 
 

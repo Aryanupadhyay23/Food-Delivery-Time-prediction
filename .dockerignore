@@ -34,22 +34,22 @@ htmlcov/
 .dvcignore
 dvc.yaml
 dvc.lock
-**/data/
-**/notebooks/
-**/artifacts/
-**/models/
-**/reports/
 backend/src/
 backend/params.yaml
-backend/data/
 backend/notebooks/
-backend/reports/
 backend/artifacts/
 backend/models/
 
-# Keep the writable production inference log in the deployment image.
+# Exclude raw/intermediate data & reports, keeping only runtime-required files
+backend/data/**
 !backend/data/
 !backend/data/production_inference_logs.csv
+!backend/data/processed/
+!backend/data/processed/train.csv
+
+backend/reports/**
+!backend/reports/
+!backend/reports/shap_global_importance.json
 
 # Secrets, Environment Files & Logs
 .env
