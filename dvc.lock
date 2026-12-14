@@ -106,8 +106,8 @@ stages:
     outs:
     - path: backend/models/stacking_lgb_rf_pipeline.joblib
       hash: md5
-      md5: 3e59fa071b815f5d667e9f8cdfdb2ed0
-      size: 105778910
+      md5: fd8cfda227a5977e5d756b41b7a06a1c
+      size: 105774510
   model_evaluation:
     cmd: python backend/src/models/model_evaluation.py
     deps:
@@ -121,8 +121,8 @@ stages:
       size: 3001882
     - path: backend/models/stacking_lgb_rf_pipeline.joblib
       hash: md5
-      md5: 3e59fa071b815f5d667e9f8cdfdb2ed0
-      size: 105778910
+      md5: fd8cfda227a5977e5d756b41b7a06a1c
+      size: 105774510
     - path: backend/src/models/model_evaluation.py
       hash: md5
       md5: ca857608152bc9f526c970f4073ba114
@@ -130,12 +130,12 @@ stages:
     outs:
     - path: backend/reports/metrics.json
       hash: md5
-      md5: d3e31012454335ec7445f18d979fcef2
-      size: 1005
+      md5: ea6c58764c032a8c6d6dfee0f89454ec
+      size: 1004
     - path: backend/reports/shap_global_importance.json
       hash: md5
-      md5: be96cca1cdd9fd8f18a5ddf0331cbc4b
-      size: 5045
+      md5: 5fc231f931cc5fe84033e935af780476
+      size: 5041
   model_diagnostics:
     cmd: python backend/src/models/model_diagnostics.py
     deps:
@@ -145,8 +145,8 @@ stages:
       size: 751059
     - path: backend/models/stacking_lgb_rf_pipeline.joblib
       hash: md5
-      md5: 3e59fa071b815f5d667e9f8cdfdb2ed0
-      size: 105778910
+      md5: fd8cfda227a5977e5d756b41b7a06a1c
+      size: 105774510
     - path: backend/params.yaml
       hash: md5
       md5: 24fc8f7f850ee630001ad9ade2e95c92
@@ -158,10 +158,10 @@ stages:
     outs:
     - path: backend/reports/diagnostics
       hash: md5
-      md5: 45aa2da0976c0a770a75fe1289b465b0.dir
-      size: 232227
+      md5: dd0937b74cee7af88b7b3b9837e2ccb0.dir
+      size: 232809
       nfiles: 1
     - path: backend/reports/diagnostics_metrics.json
       hash: md5
-      md5: 6f2520569ba8ab9be16a5e22aa2cdcf6
-      size: 346
+      md5: ac79b12258d9923e35539427733f5fa4
+      size: 348
