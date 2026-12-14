@@ -93,7 +93,25 @@ def ensure_production_log_file():
     ensure_directories()
     if LOGS_FILE_PATH.exists() and os.path.getsize(LOGS_FILE_PATH) > 0:
         return
-    header_df = pd.DataFrame(columns=["timestamp", "order_id"] + MONITORED_FEATURES)
+    columns = [
+        "timestamp",
+        "order_id",
+        "rider_age",
+        "rider_ratings",
+        "weather",
+        "traffic_density",
+        "vehicle_condition",
+        "order_type",
+        "vehicle_type",
+        "multiple_deliveries",
+        "festival",
+        "city_type",
+        "day_name",
+        "time_of_day",
+        "distance",
+        "estimated_delivery_minutes",
+    ]
+    header_df = pd.DataFrame(columns=columns)
     with _csv_lock:
         header_df.to_csv(LOGS_FILE_PATH, index=False)
 
@@ -430,7 +448,7 @@ def simulate_drift_scenario(scenario_type: str, count: int = 35) -> Dict[str, An
     Injects synthetic realistic shifted production requests to test drift detection in action.
     """
     ensure_directories()
-    seed_initial_logs_if_empty()
+    ensure_production_log_file()
 
     now = datetime.now()
     records = []
@@ -506,7 +524,7 @@ def simulate_drift_scenario(scenario_type: str, count: int = 35) -> Dict[str, An
         if LOGS_FILE_PATH.exists():
             with _csv_lock:
                 os.remove(LOGS_FILE_PATH)
-        seed_initial_logs_if_empty(seed_count=70)
+        ensure_production_log_file()
         summary = run_drift_analysis()
         return {
             "status": "success",
