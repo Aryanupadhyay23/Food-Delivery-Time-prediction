@@ -28,9 +28,9 @@ uvicorn backend.main:app \
 echo "Waiting for FastAPI Backend to be ready..."
 BACKEND_READY=false
 
-for i in {1..30}; do
-    if curl -fsS "http://127.0.0.1:${FASTAPI_PORT}/health" | grep -q healthy; then
-        echo "FastAPI Backend is healthy!"
+for i in {1..90}; do
+    if curl -fsS "http://127.0.0.1:${FASTAPI_PORT}/health" 2>/dev/null | grep -q healthy; then
+        echo "FastAPI Backend is healthy! (took ${i}s)"
         BACKEND_READY=true
         break
     fi

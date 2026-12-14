@@ -12,7 +12,7 @@ IMAGE_NAME="food_delivery_time_prediction"
 CONTAINER_NAME="delivery_time_pred"
 STREAMLIT_HOST_PORT=${STREAMLIT_HOST_PORT:-8510}
 FASTAPI_HOST_PORT=${FASTAPI_HOST_PORT:-8080}
-MAX_RETRIES=20
+MAX_RETRIES=35
 SLEEP_INTERVAL=3
 
 echo "===== Starting Deployment ====="
