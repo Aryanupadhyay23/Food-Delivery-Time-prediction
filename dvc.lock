@@ -163,5 +163,5 @@ stages:
       nfiles: 1
     - path: backend/reports/diagnostics_metrics.json
       hash: md5
-      md5: ac79b12258d9923e35539427733f5fa4
+      md5: 36b73426e4ed955e922008711bea5b16
       size: 348
