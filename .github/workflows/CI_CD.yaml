@@ -79,7 +79,10 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Pull Raw Dataset via DVC
-        run: dvc pull backend/data/raw/Zomato-Dataset.csv.dvc
+        run: |
+          dvc pull -v --force backend/data/raw/Zomato-Dataset.csv.dvc
+          ls -lh backend/data/raw/
+          test -f backend/data/raw/Zomato-Dataset.csv
 
       - name: Execute Full DVC Pipeline
         env:
