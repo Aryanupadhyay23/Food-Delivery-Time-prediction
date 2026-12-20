@@ -13,14 +13,19 @@ def decimal_to_hhmm(x) -> str | None:
     x = str(x).strip()
     if ":" in x:
         try:
-            h, m = int(x.split(":")[0]), int(x.split(":")[1])
+            parts = x.split(":")
+            if len(parts) != 2:
+                return np.nan
+            h, m = int(parts[0]), int(parts[1])
+            if not 0 <= h <= 23 or not 0 <= m <= 59:
+                return np.nan
             return f"{h % 24:02d}:{m:02d}"
-        except:
+        except (TypeError, ValueError):
             return np.nan
     try:
         total = round(float(x) * 24 * 60)
         return f"{(total // 60) % 24:02d}:{total % 60:02d}"
-    except:
+    except (TypeError, ValueError):
         return np.nan
 
 
@@ -66,7 +71,13 @@ def extract_time_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def standardize_categoricals(df: pd.DataFrame) -> pd.DataFrame:
-    for col in ["Weather_conditions", "Road_traffic_density", "Type_of_order", "Festival"]:
+    for col in [
+        "Weather_conditions",
+        "Road_traffic_density",
+        "Type_of_order",
+        "Type_of_vehicle",
+        "Festival",
+    ]:
         if col in df.columns:
             df[col] = df[col].astype(str).str.strip().str.lower()
     return df

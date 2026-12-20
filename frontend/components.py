@@ -487,11 +487,11 @@ class UIComponents:
         dataset_drift = summary.get("dataset_drift", False)
         drift_share_pct = summary.get("drift_share_pct", 0.0)
         num_drifted = summary.get("number_of_drifted_features", 0)
-        total_features = summary.get("total_monitored_features", 12)
         cur_samples = summary.get("current_sample_size", 0)
         ref_samples = summary.get("reference_sample_size", 0)
         evaluated_at = summary.get("evaluated_at", "Just now")
         features_list = summary.get("features", [])
+        total_features = summary.get("total_monitored_features", len(features_list) or 11)
 
         # ── Health Status Banner ─────────────────────────────────────────────
         if dataset_drift:

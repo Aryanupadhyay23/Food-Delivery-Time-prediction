@@ -21,8 +21,7 @@ The platform features automated data versioning via DVC with AWS S3, experiment 
 
 | Service | Live URL | Description |
 | :--- | :--- | :--- |
-| **Frontend (Streamlit)** | [https://aryan-projects.duckdns.org/food-delivery/](https://aryan-projects.duckdns.org/food-delivery/) | Real-time map, fleet profile, and delivery estimation UI |
-| **Backend (Swagger UI)** | [https://aryan-projects.duckdns.org/food-delivery-backend/docs](https://aryan-projects.duckdns.org/food-delivery-backend/docs) | Interactive OpenAPI testing console and schemas |
+| **Frontend (Streamlit)** | [https://aryan-projects.duckdns.org/food-delivery/](https://aryan-projects.duckdns.org/food-delivery/) | Real-time map, fleet profile, SHAP XAI, and Evidently drift monitoring UI |
 
 
 ---
@@ -58,8 +57,8 @@ The platform features automated data versioning via DVC with AWS S3, experiment 
  │        ▼                                                                               │
  │   ┌────────────────────────────────────────────────────────────────────────────────┐   │
  │   │                   NGINX REVERSE PROXY & SSL TERMINATION                        │   │
- │   │  - /food-delivery/        ─────────────> Proxy to Port 8510                    │   │
- │   │  - /food-delivery-backend/ ────────────> Proxy to Port 8080                    │   │
+ │   │  - /food-delivery/        ─────────────> Proxy to 127.0.0.1:8510               │   │
+ │   │  - FastAPI (Port 8080)    ─────────────> Internal / 127.0.0.1 Only             │   │
  │   └───────────────────────────────┬────────────────────────────────────────────────┘   │
  │                                   │                                                    │
  │                                   ▼                                                    │
@@ -307,11 +306,11 @@ git push origin master
 
 ## 📡 REST API Reference
 
-The FastAPI service is deployed at **`https://aryan-projects.duckdns.org/food-delivery-backend`** (or `http://localhost:8080` locally).
+The FastAPI service runs **internally on `http://localhost:8080`** inside the container (bound to `127.0.0.1` on the EC2 host so it is only accessed by the Streamlit frontend and local admin/Nginx). Local testing examples:
 
 ### 1. Health Check
 ```bash
-curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/health"
+curl -X GET "http://localhost:8080/health"
 ```
 **Response**:
 ```json
@@ -325,7 +324,7 @@ curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/health"
 
 ### 2. Model Information
 ```bash
-curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/model-info"
+curl -X GET "http://localhost:8080/model-info"
 ```
 **Response**:
 ```json
@@ -338,7 +337,7 @@ curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/model-info
 
 ### 3. Predict Single Order Delivery Duration
 ```bash
-curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/predict" \
+curl -X POST "http://localhost:8080/predict" \
   -H "Content-Type: application/json" \
   -d '{
     "Restaurant_latitude": 19.0760,
@@ -370,7 +369,7 @@ curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/predict" 
 
 ### 4. Batch Prediction
 ```bash
-curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/predict/batch" \
+curl -X POST "http://localhost:8080/predict/batch" \
   -H "Content-Type: application/json" \
   -d '{
     "orders": [
@@ -412,7 +411,7 @@ curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/predict/b
 
 ### 5. Explain Order Delivery Duration (SHAP XAI)
 ```bash
-curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/explain" \
+curl -X POST "http://localhost:8080/explain" \
   -H "Content-Type: application/json" \
   -d '{
     "Restaurant_latitude": 19.0760,
@@ -470,12 +469,12 @@ curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/explain" 
 
 ### 6. Global Feature Importance Rankings
 ```bash
-curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/explain/global"
+curl -X GET "http://localhost:8080/explain/global"
 ```
 
 ### 7. Evidently AI Data Drift Summary
 ```bash
-curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/drift-summary"
+curl -X GET "http://localhost:8080/monitoring/drift-summary"
 ```
 **Response**:
 ```json
@@ -498,18 +497,18 @@ curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring
 
 ### 8. Interactive Evidently AI HTML Report
 ```bash
-curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/drift-report-html"
+curl -X GET "http://localhost:8080/monitoring/drift-report-html"
 ```
 *Returns the complete, interactive standalone HTML report.*
 
 ### 9. Production Inference Audit Logs
 ```bash
-curl -X GET "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/logs?limit=10"
+curl -X GET "http://localhost:8080/monitoring/logs?limit=10"
 ```
 
 ### 10. Simulate Production Drift (Scenario Testing)
 ```bash
-curl -X POST "https://aryan-projects.duckdns.org/food-delivery-backend/monitoring/simulate-drift" \
+curl -X POST "http://localhost:8080/monitoring/simulate-drift" \
   -H "Content-Type: application/json" \
   -d '{"scenario": "monsoon_flood", "count": 35}'
 ```
@@ -561,8 +560,8 @@ All cloud resources are deployed in the Sydney region:
 | **Amazon EC2** | Target User & Directory | `ubuntu` (`/home/ubuntu`) |
 | **Amazon EC2** | Environment Config | `/home/ubuntu/.env.fd` *(strictly isolated)* |
 | **Amazon EC2** | Swap File Allocation | `2GB` (`/swapfile`, `vm.swappiness=10`) |
-| **Inbound Security Group** | Ports Exposed | `8510` (Streamlit), `8080` (FastAPI), `22` (SSH) |
-| **Public SSL/TLS Routing** | Domain & Paths | `https://aryan-projects.duckdns.org/food-delivery/`<br>`https://aryan-projects.duckdns.org/food-delivery-backend/` |
+| **Inbound Security Group** | Ports Exposed | `443` (HTTPS), `80` (HTTP), `22` (SSH) *(container ports `8510` & `8080` bound to `127.0.0.1`)* |
+| **Public SSL/TLS Routing** | Domain & Path | `https://aryan-projects.duckdns.org/food-delivery/` *(Frontend only; FastAPI is internal to the container / `127.0.0.1`)* |
 
 ---
 

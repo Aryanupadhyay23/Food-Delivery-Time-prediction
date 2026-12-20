@@ -31,7 +31,7 @@ import json
 from fastapi import BackgroundTasks, FastAPI, HTTPException, status, Query
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 import joblib
 import pandas as pd
 import mlflow
@@ -142,7 +142,13 @@ def load_production_model():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Asynchronous lifespan manager handling startup and shutdown non-blockingly."""
-    await asyncio.to_thread(configure_mlflow)
+    # MLflow is preferred in production, but a local joblib model is a valid
+    # fallback for development/offline startup.  Do not abort the application
+    # before load_production_model() gets a chance to use that fallback.
+    try:
+        await asyncio.to_thread(configure_mlflow)
+    except Exception as exc:
+        logger.warning("MLflow configuration unavailable; trying local model fallback: %s", exc)
     await asyncio.to_thread(load_production_model)
     yield
 
@@ -157,8 +163,14 @@ app = FastAPI(
 # Enable CORS for decoupled frontend clients
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    # Keep browser clients working by default while allowing deployments to
+    # narrow the list. Wildcard origins are valid because credentials are off.
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv("CORS_ORIGINS", "*").split(",")
+        if origin.strip()
+    ],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -237,11 +249,29 @@ class DeliveryInput(BaseModel):
         pattern=r"\d{2}-\d{2}-\d{4}",
         description="Date in DD-MM-YYYY format"
     )
-    Time_Orderd: str = Field("19:30", min_length=1, description="Order time in HH:MM format")
+    Time_Orderd: str = Field(
+        "19:30",
+        pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$",
+        description="Order time in HH:MM format",
+    )
+
+    @field_validator("Order_Date")
+    @classmethod
+    def validate_order_date(cls, value: str) -> str:
+        try:
+            datetime.strptime(value, "%d-%m-%Y")
+        except ValueError as exc:
+            raise ValueError("Order_Date must be a real date in DD-MM-YYYY format") from exc
+        return value
 
 
 class BatchDeliveryInput(BaseModel):
-    orders: list[DeliveryInput] = Field(..., description="List of delivery orders for batch prediction")
+    orders: list[DeliveryInput] = Field(
+        ...,
+        min_length=1,
+        max_length=500,
+        description="List of delivery orders for batch prediction",
+    )
 
 
 # ── Prediction Endpoints ──────────────────────────────────────────────────────

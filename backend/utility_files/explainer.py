@@ -99,6 +99,7 @@ class DeliveryTimeExplainer:
         self.baseline_minutes = baseline_minutes
         self.preprocessor = None
         self.stacking_model = None
+        self.target_transformer = None
         self.explainer = None
         self.feature_names = []
         self.max_evals = 0
@@ -115,6 +116,11 @@ class DeliveryTimeExplainer:
             # Handle TransformedTargetRegressor
             if hasattr(sk_model, "regressor_"):
                 sk_pipeline = sk_model.regressor_
+                # TransformedTargetRegressor trains the regressor in a transformed
+                # target space.  SHAP must explain the public prediction space
+                # (minutes), otherwise the values are silently reported in the
+                # PowerTransformer space and then mislabeled as minutes.
+                self.target_transformer = getattr(sk_model, "transformer_", None)
             elif hasattr(sk_model, "named_steps"):
                 sk_pipeline = sk_model
             else:
@@ -128,6 +134,10 @@ class DeliveryTimeExplainer:
             # Explain the complete stacking regressor in transformed feature
             # space with model-agnostic Permutation SHAP.
             background = self._load_background_data()
+            # Use the model's expected prediction for the same background that
+            # SHAP uses.  A hard-coded population mean breaks the SHAP additive
+            # relationship whenever the production model or background changes.
+            self.baseline_minutes = float(np.mean(self._predict_stacking(background)))
             self.explainer = shap.Explainer(
                 self._predict_stacking,
                 background,
@@ -166,7 +176,13 @@ class DeliveryTimeExplainer:
         """Predict with the complete stacking regressor on transformed features."""
         values = np.asarray(transformed, dtype=float)
         predictions = self.stacking_model.predict(values)
-        return np.asarray(predictions, dtype=float).reshape(-1)
+        predictions = np.asarray(predictions, dtype=float).reshape(-1)
+        if self.target_transformer is not None:
+            predictions = np.asarray(
+                self.target_transformer.inverse_transform(predictions.reshape(-1, 1)),
+                dtype=float,
+            ).reshape(-1)
+        return predictions
 
     def explain_instance(self, raw_df: pd.DataFrame, predicted_minutes: float) -> Dict[str, Any]:
         """
@@ -201,51 +217,37 @@ class DeliveryTimeExplainer:
             else:
                 group_raw_impacts[group_key] = 0.0
 
-        # Calibrate raw attributions to actual delivery minutes space
-        # Net difference between model ETA and baseline
+        # SHAP now runs in the public prediction space, so these values are
+        # already minutes.  Do not rescale them to a separate business baseline:
+        # rescaling can invert signs and destroys SHAP additivity.
         net_delta_minutes = round(float(predicted_minutes - self.baseline_minutes), 2)
-        total_abs_raw = sum(abs(v) for v in group_raw_impacts.values())
 
         feature_attributions: List[Dict[str, Any]] = []
-        if total_abs_raw > 1e-6:
-            # Scale raw attributions to align with the net delivery minutes
-            # Keep directional sign and relative strength
-            raw_net = sum(group_raw_impacts.values())
-            # Preserve the direction of SHAP's local contributions.  A fixed
-            # business baseline can be on the opposite side of the ensemble's
-            # prediction, and scaling by a negative factor would invert every
-            # explanation.  In that case report the unscaled model-space impact.
-            if abs(raw_net) > 1e-5 and raw_net * net_delta_minutes >= 0:
-                scaling_factor = net_delta_minutes / raw_net
-            else:
-                scaling_factor = 1.0
-            
-            for group_key, raw_val in group_raw_impacts.items():
-                if abs(raw_val) < 1e-4:
-                    continue
+        for group_key, raw_val in group_raw_impacts.items():
+            if abs(raw_val) < 1e-4:
+                continue
 
-                # Calibrated minute impact
-                calibrated_minutes = round(raw_val * scaling_factor, 1)
-                if abs(calibrated_minutes) < 0.1:
-                    continue
+            calibrated_minutes = round(raw_val, 1)
+            if abs(calibrated_minutes) < 0.1:
+                continue
 
-                config = FEATURE_GROUP_CONFIG[group_key]
-                direction = "delay" if calibrated_minutes > 0 else "speedup"
-                pct = round(abs(calibrated_minutes) / (abs(net_delta_minutes) + 1e-3) * 100.0, 1)
+            config = FEATURE_GROUP_CONFIG[group_key]
+            direction = "delay" if calibrated_minutes > 0 else "speedup"
+            pct = round(abs(calibrated_minutes) / max(abs(net_delta_minutes), 1e-3) * 100.0, 1)
 
-                # Get human display value from raw_df
-                display_val = self._extract_display_value(group_key, raw_df)
+            # Get human display value from raw_df
+            display_val = self._extract_display_value(group_key, raw_df)
 
-                feature_attributions.append({
-                    "group_key": group_key,
-                    "name": config["name"],
-                    "icon": config["icon"],
-                    "description": config["description"],
-                    "display_value": display_val,
-                    "impact_minutes": calibrated_minutes,
-                    "direction": direction,
-                    "percentage": min(pct, 100.0)
-                })
+            feature_attributions.append({
+                "group_key": group_key,
+                "name": config["name"],
+                "icon": config["icon"],
+                "description": config["description"],
+                "display_value": display_val,
+                "impact_minutes": calibrated_minutes,
+                "direction": direction,
+                "percentage": min(pct, 100.0)
+            })
 
         # Sort features by absolute impact descending
         feature_attributions.sort(key=lambda x: abs(x["impact_minutes"]), reverse=True)

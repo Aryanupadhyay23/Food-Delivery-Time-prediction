@@ -73,7 +73,7 @@ def age_feature(df: pd.DataFrame) -> pd.DataFrame:
         errors="coerce"
     )
 
-    df = df[df["Delivery_person_Age"] >= 18]
+    df = df[df["Delivery_person_Age"].between(18, 70, inclusive="both")]
 
     removed_rows = initial_rows - len(df)
 
@@ -93,7 +93,7 @@ def rating_feature(df: pd.DataFrame) -> pd.DataFrame:
         errors="coerce"
     )
 
-    df = df[df["Delivery_person_Ratings"] <= 5]
+    df = df[df["Delivery_person_Ratings"].between(1, 5, inclusive="both")]
 
     removed_rows = initial_rows - len(df)
 
@@ -111,9 +111,14 @@ def decimal_to_hhmm(value):
 
     if ":" in value:
         try:
-            hour, minute = map(int, value.split(":"))
+            parts = value.split(":")
+            if len(parts) != 2:
+                return np.nan
+            hour, minute = map(int, parts)
+            if not 0 <= hour <= 23 or not 0 <= minute <= 59:
+                return np.nan
             return f"{hour % 24:02d}:{minute:02d}"
-        except ValueError:
+        except (TypeError, ValueError):
             return np.nan
 
     try:
@@ -123,7 +128,7 @@ def decimal_to_hhmm(value):
 
         return f"{hour:02d}:{minute:02d}"
 
-    except ValueError:
+    except (TypeError, ValueError):
         return np.nan
 
 
@@ -266,7 +271,7 @@ def add_haversine_distance(df: pd.DataFrame) -> pd.DataFrame:
         * np.sin(dlon / 2) ** 2
     )
 
-    c = 2 * np.arcsin(np.sqrt(a))
+    c = 2 * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
 
     df["haversine_distance_km"] = radius * c
 

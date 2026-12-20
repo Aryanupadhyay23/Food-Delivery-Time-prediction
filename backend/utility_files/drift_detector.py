@@ -273,6 +273,13 @@ def run_drift_analysis(ref_sample_size: int = 400, cur_limit: Optional[int] = No
     if ref_subset.empty:
         raise ValueError("Reference dataset must contain monitored rows")
     if cur_subset.empty:
+        # Never leave a previous report available after the monitored stream
+        # has been reset; that would display stale drift results as current.
+        if REPORT_HTML_PATH.exists():
+            try:
+                REPORT_HTML_PATH.unlink()
+            except OSError:
+                logger.warning("Could not remove stale Evidently HTML report")
         return {
             "status": "no_data",
             "message": "No real production predictions have been logged yet.",
@@ -407,7 +414,7 @@ def get_cached_or_fresh_drift_summary() -> Dict[str, Any]:
             with open(REPORT_JSON_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if (
-                    data.get("status") == "success"
+                    data.get("status") in {"success", "no_data"}
                     and data.get("schema_version") == MONITORING_SCHEMA_VERSION
                     and int(data.get("current_sample_size", -1)) == current_rows
                     and isinstance(data.get("features"), list)

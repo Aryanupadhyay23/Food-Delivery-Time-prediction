@@ -143,6 +143,7 @@ def generate_shap_evaluation_artifacts(model, X_test: pd.DataFrame, save_dir: Pa
     try:
         preprocessor = pipeline.named_steps["preprocessor"]
         stacking = pipeline.named_steps["regressor"]
+        target_transformer = getattr(sk_model, "transformer_", None)
         sample_size = min(300, len(X_test))
         X_sample = X_test.sample(n=sample_size, random_state=42)
         X_trans = preprocessor.transform(X_sample)
@@ -158,8 +159,17 @@ def generate_shap_evaluation_artifacts(model, X_test: pd.DataFrame, save_dir: Pa
 
         # Explain the complete stacking regressor, including its final
         # meta-estimator, rather than only one base learner.
+        def predict_public_minutes(transformed):
+            predictions = np.asarray(stacking.predict(transformed), dtype=float).reshape(-1)
+            if target_transformer is not None:
+                predictions = np.asarray(
+                    target_transformer.inverse_transform(predictions.reshape(-1, 1)),
+                    dtype=float,
+                ).reshape(-1)
+            return predictions
+
         explainer = shap.Explainer(
-            stacking.predict,
+            predict_public_minutes,
             background_trans,
             feature_names=feature_names,
             algorithm="permutation",

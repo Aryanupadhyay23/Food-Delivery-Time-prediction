@@ -65,8 +65,8 @@ echo "Starting new container..."
 docker run -d \
   --name $CONTAINER_NAME \
   --restart always \
-  -p ${STREAMLIT_HOST_PORT}:8510 \
-  -p ${FASTAPI_HOST_PORT}:8080 \
+  -p 127.0.0.1:${STREAMLIT_HOST_PORT}:8510 \
+  -p 127.0.0.1:${FASTAPI_HOST_PORT}:8080 \
   ${ENV_FILE_FLAG} \
   -e DAGSHUB_TOKEN="$DAGSHUB_TOKEN" \
   -e FASTAPI_PORT=8080 \
