@@ -21,8 +21,8 @@ stages:
       size: 6371825
     - path: backend/src/data/data_cleaning.py
       hash: md5
-      md5: 4f00655e5da5883819c0c2fee606dfd0
-      size: 9827
+      md5: 585c8ee86b146d14b9db2205a1f02622
+      size: 10113
     outs:
     - path: backend/data/processed/food_delivery_cleaned.csv
       hash: md5
@@ -125,17 +125,17 @@ stages:
       size: 105774510
     - path: backend/src/models/model_evaluation.py
       hash: md5
-      md5: ca857608152bc9f526c970f4073ba114
-      size: 16587
+      md5: 17931cb228a736a22b474bfd5e378003
+      size: 17074
     outs:
     - path: backend/reports/metrics.json
       hash: md5
-      md5: ea6c58764c032a8c6d6dfee0f89454ec
+      md5: 3adeeff718ef0af6c9286f07fb63ce41
       size: 1004
     - path: backend/reports/shap_global_importance.json
       hash: md5
-      md5: 5fc231f931cc5fe84033e935af780476
-      size: 5041
+      md5: 4f57bdeb2a29a49264b228314b035a9d
+      size: 5048
   model_diagnostics:
     cmd: python backend/src/models/model_diagnostics.py
     deps:
@@ -163,5 +163,5 @@ stages:
       nfiles: 1
     - path: backend/reports/diagnostics_metrics.json
       hash: md5
-      md5: 36b73426e4ed955e922008711bea5b16
-      size: 348
+      md5: 7868e6c7bf5762c1ff34daddb11eaf97
+      size: 347

@@ -7,190 +7,190 @@
         {
             "rank": 1,
             "feature": "weather",
-            "importance_score": 0.3677,
-            "importance_percentage": 21.07
+            "importance_score": 3.5033,
+            "importance_percentage": 21.14
         },
         {
             "rank": 2,
-            "feature": "traffic_density",
-            "importance_score": 0.2882,
-            "importance_percentage": 16.51
+            "feature": "distance",
+            "importance_score": 2.7533,
+            "importance_percentage": 16.61
         },
         {
             "rank": 3,
-            "feature": "distance",
-            "importance_score": 0.2806,
-            "importance_percentage": 16.08
+            "feature": "traffic_density",
+            "importance_score": 2.6936,
+            "importance_percentage": 16.25
         },
         {
             "rank": 4,
             "feature": "rider_age",
-            "importance_score": 0.2588,
-            "importance_percentage": 14.82
+            "importance_score": 2.4017,
+            "importance_percentage": 14.49
         },
         {
             "rank": 5,
             "feature": "rider_ratings",
-            "importance_score": 0.2265,
-            "importance_percentage": 12.98
+            "importance_score": 2.1681,
+            "importance_percentage": 13.08
         },
         {
             "rank": 6,
             "feature": "vehicle_condition",
-            "importance_score": 0.203,
-            "importance_percentage": 11.63
+            "importance_score": 1.9317,
+            "importance_percentage": 11.65
         },
         {
             "rank": 7,
             "feature": "multiple_deliveries",
-            "importance_score": 0.0569,
+            "importance_score": 0.5396,
             "importance_percentage": 3.26
         },
         {
             "rank": 8,
             "feature": "time_window",
-            "importance_score": 0.0297,
-            "importance_percentage": 1.7
+            "importance_score": 0.2668,
+            "importance_percentage": 1.61
         },
         {
             "rank": 9,
             "feature": "city_type",
-            "importance_score": 0.023,
-            "importance_percentage": 1.32
+            "importance_score": 0.2009,
+            "importance_percentage": 1.21
         },
         {
             "rank": 10,
             "feature": "festival",
-            "importance_score": 0.0067,
-            "importance_percentage": 0.38
+            "importance_score": 0.0779,
+            "importance_percentage": 0.47
         },
         {
             "rank": 11,
             "feature": "vehicle_type",
-            "importance_score": 0.0044,
-            "importance_percentage": 0.25
+            "importance_score": 0.0371,
+            "importance_percentage": 0.22
         }
     ],
     "raw_features": [
         {
-            "feature": "traffic_density",
-            "mean_abs_shap": 0.2882
+            "feature": "distance",
+            "mean_abs_shap": 2.7533
         },
         {
-            "feature": "distance",
-            "mean_abs_shap": 0.2806
+            "feature": "traffic_density",
+            "mean_abs_shap": 2.6936
         },
         {
             "feature": "rider_age",
-            "mean_abs_shap": 0.2588
+            "mean_abs_shap": 2.4017
         },
         {
             "feature": "rider_ratings",
-            "mean_abs_shap": 0.2265
+            "mean_abs_shap": 2.1681
         },
         {
             "feature": "vehicle_condition",
-            "mean_abs_shap": 0.203
+            "mean_abs_shap": 1.9317
         },
         {
             "feature": "weather_sunny",
-            "mean_abs_shap": 0.1644
+            "mean_abs_shap": 1.5446
         },
         {
             "feature": "weather_windy",
-            "mean_abs_shap": 0.0622
+            "mean_abs_shap": 0.5921
         },
         {
             "feature": "weather_sandstorms",
-            "mean_abs_shap": 0.0584
-        },
-        {
-            "feature": "multiple_deliveries",
-            "mean_abs_shap": 0.0569
+            "mean_abs_shap": 0.5618
         },
         {
             "feature": "weather_stormy",
-            "mean_abs_shap": 0.0566
+            "mean_abs_shap": 0.551
+        },
+        {
+            "feature": "multiple_deliveries",
+            "mean_abs_shap": 0.5396
         },
         {
             "feature": "weather_fog",
-            "mean_abs_shap": 0.026
+            "mean_abs_shap": 0.2537
         },
         {
             "feature": "city_type_urban",
-            "mean_abs_shap": 0.021
+            "mean_abs_shap": 0.1749
         },
         {
             "feature": "festival_yes",
-            "mean_abs_shap": 0.0067
+            "mean_abs_shap": 0.0779
         },
         {
             "feature": "time_of_day_breakfast",
-            "mean_abs_shap": 0.006
+            "mean_abs_shap": 0.0539
         },
         {
             "feature": "day_name_saturday",
-            "mean_abs_shap": 0.0036
+            "mean_abs_shap": 0.0314
         },
         {
             "feature": "time_of_day_late_night",
-            "mean_abs_shap": 0.0036
-        },
-        {
-            "feature": "time_of_day_evening_snacks",
-            "mean_abs_shap": 0.003
-        },
-        {
-            "feature": "order_type_snack",
-            "mean_abs_shap": 0.0028
-        },
-        {
-            "feature": "vehicle_type_motorcycle",
-            "mean_abs_shap": 0.0027
-        },
-        {
-            "feature": "day_name_sunday",
-            "mean_abs_shap": 0.0026
+            "mean_abs_shap": 0.0311
         },
         {
             "feature": "time_of_day_dinner_peak",
-            "mean_abs_shap": 0.0026
+            "mean_abs_shap": 0.0275
         },
         {
-            "feature": "order_type_meal",
-            "mean_abs_shap": 0.0025
-        },
-        {
-            "feature": "day_name_tuesday",
-            "mean_abs_shap": 0.0023
-        },
-        {
-            "feature": "order_type_drinks",
-            "mean_abs_shap": 0.0022
+            "feature": "time_of_day_evening_snacks",
+            "mean_abs_shap": 0.0262
         },
         {
             "feature": "city_type_semi-urban",
-            "mean_abs_shap": 0.002
+            "mean_abs_shap": 0.026
+        },
+        {
+            "feature": "order_type_snack",
+            "mean_abs_shap": 0.0246
+        },
+        {
+            "feature": "vehicle_type_motorcycle",
+            "mean_abs_shap": 0.0234
+        },
+        {
+            "feature": "order_type_meal",
+            "mean_abs_shap": 0.0227
+        },
+        {
+            "feature": "day_name_tuesday",
+            "mean_abs_shap": 0.0203
+        },
+        {
+            "feature": "day_name_sunday",
+            "mean_abs_shap": 0.0201
+        },
+        {
+            "feature": "order_type_drinks",
+            "mean_abs_shap": 0.0195
         },
         {
             "feature": "day_name_wednesday",
-            "mean_abs_shap": 0.0019
-        },
-        {
-            "feature": "vehicle_type_scooter",
-            "mean_abs_shap": 0.0017
-        },
-        {
-            "feature": "day_name_thursday",
-            "mean_abs_shap": 0.0016
+            "mean_abs_shap": 0.0179
         },
         {
             "feature": "day_name_monday",
-            "mean_abs_shap": 0.0013
+            "mean_abs_shap": 0.0139
+        },
+        {
+            "feature": "vehicle_type_scooter",
+            "mean_abs_shap": 0.0137
+        },
+        {
+            "feature": "day_name_thursday",
+            "mean_abs_shap": 0.0129
         },
         {
             "feature": "time_of_day_lunch_peak",
-            "mean_abs_shap": 0.0012
+            "mean_abs_shap": 0.0116
         }
     ]
 }
