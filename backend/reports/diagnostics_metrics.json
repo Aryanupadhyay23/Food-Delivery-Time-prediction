@@ -1,13 +1,13 @@
 {
-    "model_version": "14",
+    "model_version": "15",
     "extreme_error_count": 0,
     "extreme_error_rate_pct": 0.0,
     "extreme_error_threshold": 15.0,
-    "avg_latency_ms": 50.826,
-    "p50_latency_ms": 50.3279,
-    "p90_latency_ms": 51.9206,
-    "p95_latency_ms": 52.4992,
-    "p99_latency_ms": 56.6574,
-    "throughput_qps": 19.67,
+    "avg_latency_ms": 37.5484,
+    "p50_latency_ms": 36.9031,
+    "p90_latency_ms": 39.0339,
+    "p95_latency_ms": 40.4995,
+    "p99_latency_ms": 49.2207,
+    "throughput_qps": 26.63,
     "benchmark_iterations": 500
 }
