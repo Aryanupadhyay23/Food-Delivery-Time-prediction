@@ -28,14 +28,14 @@ def main():
     # 2. Render Header Hero
     UIComponents.render_hero_banner()
 
-    # 3. Create Navigation Tabs
-    tab_predict, tab_xai, tab_monitoring = st.tabs([
-        "🚀 Live Delivery Prediction",
-        "🔍 Explainable AI (XAI)",
-        "🛡️ Evidently AI (Data Drift)"
-    ])
+    # 3. Navigation Tabs (XAI & Evidently AI temporarily disabled)
+    # tab_predict, tab_xai, tab_monitoring = st.tabs([
+    #     "🚀 Live Delivery Prediction",
+    #     "🔍 Explainable AI (XAI)",
+    #     "🛡️ Evidently AI (Data Drift)"
+    # ])
 
-    with tab_predict:
+    with st.container():  # was: with tab_predict:
         # Form Composition
         with st.form("prediction_form"):
             st.markdown("##### 🌆 Step 1: Delivery Area Context")
@@ -256,19 +256,21 @@ def main():
             }
 
             client = DeliveryPredictionClient(BACKEND_URL)
-            with st.spinner("Running stacking ensemble inference & SHAP explainability..."):
-                success, result, error_message = client.explain_delivery_time(payload)
-
-                # Fallback to standard predict if /explain not reachable
-                if not success:
-                    success, result, error_message = client.predict_delivery_time(payload)
-                    explanation = None
-                else:
-                    explanation = result.get("explanation") if result else None
+            with st.spinner("Running stacking ensemble inference..."):
+                # Temporarily disabled (XAI / SHAP):
+                # success, result, error_message = client.explain_delivery_time(payload)
+                #
+                # # Fallback to standard predict if /explain not reachable
+                # if not success:
+                #     success, result, error_message = client.predict_delivery_time(payload)
+                #     explanation = None
+                # else:
+                #     explanation = result.get("explanation") if result else None
+                success, result, error_message = client.predict_delivery_time(payload)
 
                 if success and result:
                     eta_minutes = round(result["estimated_delivery_minutes"])
-                    SessionStateManager.store_prediction_result(payload, eta_minutes, explanation)
+                    SessionStateManager.store_prediction_result(payload, eta_minutes)  # , explanation
 
                     UIComponents.render_prediction_results_showcase(
                         eta_minutes=eta_minutes,
@@ -280,35 +282,37 @@ def main():
                         area_label=f"{city_type} delivery area"
                     )
 
-                    st.markdown("""
-                    <div style="margin-top: 18px; padding: 12px 18px; border-radius: 10px; background: rgba(37, 99, 235, 0.12); border: 1px solid rgba(96, 165, 250, 0.35); display: flex; align-items: center; justify-content: space-between;">
-                        <div style="color: #cbd5e1; font-size: 0.92rem;">
-                            🔍 <strong>Explainable AI Intelligence Ready:</strong> Switch to the <b>'🔍 Explainable AI (XAI)'</b> tab above to view the exact SHAP factor breakdown, positive delays, and speedup attributions!
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
+                    # Temporarily disabled (XAI tab notice):
+                    # st.markdown("""
+                    # <div style="margin-top: 18px; padding: 12px 18px; border-radius: 10px; background: rgba(37, 99, 235, 0.12); border: 1px solid rgba(96, 165, 250, 0.35); display: flex; align-items: center; justify-content: space-between;">
+                    #     <div style="color: #cbd5e1; font-size: 0.92rem;">
+                    #         🔍 <strong>Explainable AI Intelligence Ready:</strong> Switch to the <b>'🔍 Explainable AI (XAI)'</b> tab above to view the exact SHAP factor breakdown, positive delays, and speedup attributions!
+                    #     </div>
+                    # </div>
+                    # """, unsafe_allow_html=True)
                 else:
                     st.error(error_message)
 
-    with tab_xai:
-        # Fetch global feature importance
-        client = DeliveryPredictionClient(BACKEND_URL)
-        succ_global, res_global, _ = client.get_global_explanation()
-        global_imp = (res_global.get("global_importance") or res_global.get("ranking")) if (succ_global and res_global) else None
-
-        latest_exp = SessionStateManager.get_latest_explanation()
-        latest_pay = SessionStateManager.get_latest_payload()
-
-        UIComponents.render_explainable_ai_dashboard(
-            latest_explanation=latest_exp,
-            latest_payload=latest_pay,
-            global_importance=global_imp,
-            api_client=client
-        )
-
-    with tab_monitoring:
-        client = DeliveryPredictionClient(BACKEND_URL)
-        UIComponents.render_evidently_monitoring_dashboard(api_client=client)
+    # Temporarily disabled (Explainable AI & Evidently AI tabs):
+    # with tab_xai:
+    #     # Fetch global feature importance
+    #     client = DeliveryPredictionClient(BACKEND_URL)
+    #     succ_global, res_global, _ = client.get_global_explanation()
+    #     global_imp = (res_global.get("global_importance") or res_global.get("ranking")) if (succ_global and res_global) else None
+    #
+    #     latest_exp = SessionStateManager.get_latest_explanation()
+    #     latest_pay = SessionStateManager.get_latest_payload()
+    #
+    #     UIComponents.render_explainable_ai_dashboard(
+    #         latest_explanation=latest_exp,
+    #         latest_payload=latest_pay,
+    #         global_importance=global_imp,
+    #         api_client=client
+    #     )
+    #
+    # with tab_monitoring:
+    #     client = DeliveryPredictionClient(BACKEND_URL)
+    #     UIComponents.render_evidently_monitoring_dashboard(api_client=client)
 
 
 if __name__ == "__main__":

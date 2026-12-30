@@ -40,16 +40,18 @@ backend/notebooks/
 backend/artifacts/
 backend/models/
 
-# Exclude raw/intermediate data & reports, keeping only runtime-required files
+# Exclude raw/intermediate data & reports
 backend/data/**
-!backend/data/
-!backend/data/production_inference_logs.csv
-!backend/data/processed/
-!backend/data/processed/train.csv
+# Temporarily disabled (only needed for SHAP & Evidently AI):
+# !backend/data/
+# !backend/data/production_inference_logs.csv
+# !backend/data/processed/
+# !backend/data/processed/train.csv
 
 backend/reports/**
-!backend/reports/
-!backend/reports/shap_global_importance.json
+# Temporarily disabled (only needed for SHAP global explanations):
+# !backend/reports/
+# !backend/reports/shap_global_importance.json
 
 # Secrets, Environment Files & Logs
 .env

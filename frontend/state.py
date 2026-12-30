@@ -14,14 +14,15 @@ class SessionStateManager:
             st.session_state.latest_prediction = None
         if "latest_payload" not in st.session_state:
             st.session_state.latest_payload = None
-        if "latest_explanation" not in st.session_state:
-            st.session_state.latest_explanation = None
+        # Temporarily disabled (XAI / SHAP):
+        # if "latest_explanation" not in st.session_state:
+        #     st.session_state.latest_explanation = None
 
     @staticmethod
-    def store_prediction_result(payload: dict, eta_minutes: int, explanation: dict = None):
+    def store_prediction_result(payload: dict, eta_minutes: int):  # , explanation: dict = None
         st.session_state.latest_payload = payload
         st.session_state.latest_prediction = eta_minutes
-        st.session_state.latest_explanation = explanation
+        # st.session_state.latest_explanation = explanation
 
     @staticmethod
     def get_latest_prediction():
@@ -31,7 +32,8 @@ class SessionStateManager:
     def get_latest_payload():
         return st.session_state.get("latest_payload")
 
-    @staticmethod
-    def get_latest_explanation():
-        return st.session_state.get("latest_explanation")
+    # Temporarily disabled (XAI / SHAP):
+    # @staticmethod
+    # def get_latest_explanation():
+    #     return st.session_state.get("latest_explanation")
 

@@ -1,4 +1,5 @@
-# Production runtime only: FastAPI, Streamlit, inference, SHAP, and Evidently
+# Production runtime only: FastAPI, Streamlit, and model inference
+# (SHAP and Evidently temporarily commented out)
 
 # Web/API runtime
 fastapi==0.115.6
@@ -17,9 +18,9 @@ scipy==1.17.1
 lightgbm==4.6.0
 joblib==1.4.2
 
-# Runtime explainability and monitoring
-shap==0.46.0
-evidently==0.7.23
+# Runtime explainability and monitoring (temporarily disabled)
+# shap==0.46.0
+# evidently==0.7.23
 
 # Configuration and model registry access
 python-dotenv==1.0.1

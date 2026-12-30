@@ -13,11 +13,12 @@ os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 os.environ["MALLOC_TRIM_THRESHOLD_"] = "65536"
 
-import tempfile
-if "MPLCONFIGDIR" not in os.environ:
-    _mpl_dir = os.path.join(tempfile.gettempdir(), "matplotlib_main_cache")
-    os.makedirs(_mpl_dir, exist_ok=True)
-    os.environ["MPLCONFIGDIR"] = _mpl_dir
+# Temporarily disabled (SHAP/Evidently matplotlib cache):
+# import tempfile
+# if "MPLCONFIGDIR" not in os.environ:
+#     _mpl_dir = os.path.join(tempfile.gettempdir(), "matplotlib_main_cache")
+#     os.makedirs(_mpl_dir, exist_ok=True)
+#     os.environ["MPLCONFIGDIR"] = _mpl_dir
 
 import gc
 import ctypes
@@ -26,10 +27,11 @@ import logging
 from datetime import datetime
 from pathlib import Path
 from contextlib import asynccontextmanager
-import json
+# Temporarily disabled (XAI / global explanations):
+# import json
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, status, Query
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, status  # , BackgroundTasks, Query
+# from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 import joblib
@@ -47,26 +49,28 @@ except ImportError:
 
 if __package__ == "backend":
     from backend.utility_files.inference_transformer import prepare_inference_input
-    from backend.utility_files.explainer import DeliveryTimeExplainer, get_default_global_importance
-    from backend.utility_files.drift_detector import (
-        log_inference_record,
-        log_inference_records,
-        run_drift_analysis,
-        get_cached_or_fresh_drift_summary,
-        get_drift_html_content,
-        get_recent_inference_logs
-    )
+    # Temporarily disabled (XAI & Evidently AI):
+    # from backend.utility_files.explainer import DeliveryTimeExplainer, get_default_global_importance
+    # from backend.utility_files.drift_detector import (
+    #     log_inference_record,
+    #     log_inference_records,
+    #     run_drift_analysis,
+    #     get_cached_or_fresh_drift_summary,
+    #     get_drift_html_content,
+    #     get_recent_inference_logs
+    # )
 else:
     from utility_files.inference_transformer import prepare_inference_input
-    from utility_files.explainer import DeliveryTimeExplainer, get_default_global_importance
-    from utility_files.drift_detector import (
-        log_inference_record,
-        log_inference_records,
-        run_drift_analysis,
-        get_cached_or_fresh_drift_summary,
-        get_drift_html_content,
-        get_recent_inference_logs
-    )
+    # Temporarily disabled (XAI & Evidently AI):
+    # from utility_files.explainer import DeliveryTimeExplainer, get_default_global_importance
+    # from utility_files.drift_detector import (
+    #     log_inference_record,
+    #     log_inference_records,
+    #     run_drift_analysis,
+    #     get_cached_or_fresh_drift_summary,
+    #     get_drift_html_content,
+    #     get_recent_inference_logs
+    # )
 
 
 # Configuration
@@ -81,7 +85,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 model_pipeline = None
-explainer_engine = None
+# explainer_engine = None
 
 
 def configure_mlflow():
@@ -110,7 +114,7 @@ def trim_process_memory():
 
 
 def load_production_model():
-    global model_pipeline, explainer_engine
+    global model_pipeline  # , explainer_engine
     local_model_path = Path(__file__).resolve().parent / "models" / "stacking_lgb_rf_pipeline.joblib"
     if not local_model_path.exists():
         local_model_path = Path(__file__).resolve().parent / "models" / "stacking_cat_rf_pipeline.joblib"
@@ -130,11 +134,12 @@ def load_production_model():
         else:
             raise
 
-    try:
-        explainer_engine = DeliveryTimeExplainer(model_pipeline)
-        logger.info("SHAP DeliveryTimeExplainer initialized successfully.")
-    except Exception as exc:
-        logger.warning(f"DeliveryTimeExplainer initialization notice: {exc}")
+    # Temporarily disabled (XAI / SHAP):
+    # try:
+    #     explainer_engine = DeliveryTimeExplainer(model_pipeline)
+    #     logger.info("SHAP DeliveryTimeExplainer initialized successfully.")
+    # except Exception as exc:
+    #     logger.warning(f"DeliveryTimeExplainer initialization notice: {exc}")
 
     trim_process_memory()
 
@@ -277,15 +282,15 @@ class BatchDeliveryInput(BaseModel):
 # ── Prediction Endpoints ──────────────────────────────────────────────────────
 
 @app.post("/predict", status_code=status.HTTP_200_OK)
-async def predict_delivery_time(data: DeliveryInput, background_tasks: BackgroundTasks):
-    """Predict without blocking the event loop; persist the log after responding."""
+async def predict_delivery_time(data: DeliveryInput):  # , background_tasks: BackgroundTasks
+    """Predict without blocking the event loop."""
     _check_model_ready()
     try:
         raw_dict = data.model_dump()
         predictions = await asyncio.to_thread(_predict, [raw_dict])
         predicted_eta = predictions[0]
-        # FastAPI runs this synchronous CSV write in its background executor.
-        background_tasks.add_task(log_inference_record, raw_dict, predicted_eta)
+        # Temporarily disabled (Evidently AI inference logging):
+        # background_tasks.add_task(log_inference_record, raw_dict, predicted_eta)
         return {"estimated_delivery_minutes": predicted_eta}
     except Exception as e:
         logger.exception("Prediction failed.")
@@ -296,13 +301,14 @@ async def predict_delivery_time(data: DeliveryInput, background_tasks: Backgroun
 
 
 @app.post("/predict/batch", status_code=status.HTTP_200_OK)
-async def predict_delivery_time_batch(batch_data: BatchDeliveryInput, background_tasks: BackgroundTasks):
-    """Predict a batch without blocking on CSV persistence."""
+async def predict_delivery_time_batch(batch_data: BatchDeliveryInput):  # , background_tasks: BackgroundTasks
+    """Predict a batch of orders without blocking the event loop."""
     _check_model_ready()
     try:
         dicts = [order.model_dump() for order in batch_data.orders]
         predictions = await asyncio.to_thread(_predict, dicts)
-        background_tasks.add_task(log_inference_records, list(zip(dicts, predictions)))
+        # Temporarily disabled (Evidently AI inference logging):
+        # background_tasks.add_task(log_inference_records, list(zip(dicts, predictions)))
         return {
             "predictions": [
                 {
@@ -321,121 +327,123 @@ async def predict_delivery_time_batch(batch_data: BatchDeliveryInput, background
         )
 
 
-@app.post("/explain", status_code=status.HTTP_200_OK)
-async def explain_delivery(data: DeliveryInput, background_tasks: BackgroundTasks):
-    """Generate SHAP without blocking the event loop; log after responding."""
-    _check_model_ready()
-    try:
-        raw_dict = data.model_dump()
-        predictions = await asyncio.to_thread(_predict, [raw_dict])
-        predicted_eta = predictions[0]
-        background_tasks.add_task(log_inference_record, raw_dict, predicted_eta)
-
-        if explainer_engine is not None:
-            explanation = await asyncio.to_thread(
-                explainer_engine.explain_instance,
-                pd.DataFrame([raw_dict]),
-                predicted_eta
-            )
-        else:
-            explanation = {
-                "predicted_time_minutes": predicted_eta,
-                "base_value_minutes": 25.4,
-                "net_impact_minutes": round(predicted_eta - 25.4, 1),
-                "attributions": [],
-                "delay_factors": [],
-                "speedup_factors": [],
-                "top_driver": None
-            }
-
-        return {
-            "estimated_delivery_minutes": predicted_eta,
-            "explanation": explanation
-        }
-    except Exception as e:
-        logger.exception("Explanation failed.")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Explanation error: {str(e)}"
-        )
-
-
-@app.get("/explain/global", status_code=status.HTTP_200_OK)
-async def get_global_explanations():
-    """Return global SHAP feature importance rankings and summary statistics."""
-    report_paths = [
-        Path(__file__).resolve().parent / "reports" / "shap_global_importance.json",
-        Path(__file__).resolve().parent / "artifacts" / "global_shap_importance.json",
-    ]
-    for rpath in report_paths:
-        if rpath.exists():
-            try:
-                with open(rpath, "r", encoding="utf-8") as f:
-                    report = json.load(f)
-                    if report.get("xai_engine") == "SHAP_PermutationExplainer_full_stacking":
-                        return report
-            except Exception:
-                pass
-    return {
-        "status": "success",
-        "global_importance": get_default_global_importance(),
-        "model_architecture": "Stacking Regressor (LightGBM + Random Forest -> Meta Decision Tree)"
-    }
-
-
-# ── Evidently AI Monitoring & Data Drift Endpoints ───────────────────────────
-
-@app.get("/monitoring/drift-summary", status_code=status.HTTP_200_OK)
-async def monitoring_drift_summary():
-    """Returns high-level summary of dataset and feature-level data drift."""
-    try:
-        summary = await asyncio.to_thread(get_cached_or_fresh_drift_summary)
-        return summary
-    except Exception as err:
-        logger.exception("Failed to retrieve drift summary.")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Drift analysis error: {str(err)}"
-        )
-
-
-@app.get("/monitoring/drift-report-html", response_class=HTMLResponse)
-async def monitoring_drift_report_html():
-    """Serves the interactive Evidently AI Data Drift HTML dashboard."""
-    try:
-        html_content = await asyncio.to_thread(get_drift_html_content)
-        return HTMLResponse(content=html_content, status_code=status.HTTP_200_OK)
-    except Exception as err:
-        logger.exception("Failed to generate Evidently HTML report.")
-        return HTMLResponse(
-            content=f"<h3>Error loading Evidently report: {str(err)}</h3>",
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
-
-
-@app.get("/monitoring/logs", status_code=status.HTTP_200_OK)
-async def monitoring_logs(limit: int = Query(50, ge=1, le=500)):
-    """Retrieves latest production inference requests logged to local CSV."""
-    try:
-        logs = await asyncio.to_thread(get_recent_inference_logs, limit)
-        return {"total_returned": len(logs), "logs": logs}
-    except Exception as err:
-        logger.exception("Failed to read inference logs.")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error reading inference logs: {str(err)}"
-        )
-
-
-@app.post("/monitoring/refresh-report", status_code=status.HTTP_200_OK)
-async def monitoring_refresh_report():
-    """Forces an immediate re-evaluation of data drift using Evidently AI."""
-    try:
-        summary = await asyncio.to_thread(run_drift_analysis)
-        return summary
-    except Exception as err:
-        logger.exception("Drift report refresh failed.")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Refresh error: {str(err)}"
-        )
+# ── Explainable AI (SHAP) Endpoints (Temporarily Disabled) ───────────────────
+#
+# @app.post("/explain", status_code=status.HTTP_200_OK)
+# async def explain_delivery(data: DeliveryInput, background_tasks: BackgroundTasks):
+#     """Generate SHAP without blocking the event loop; log after responding."""
+#     _check_model_ready()
+#     try:
+#         raw_dict = data.model_dump()
+#         predictions = await asyncio.to_thread(_predict, [raw_dict])
+#         predicted_eta = predictions[0]
+#         background_tasks.add_task(log_inference_record, raw_dict, predicted_eta)
+#
+#         if explainer_engine is not None:
+#             explanation = await asyncio.to_thread(
+#                 explainer_engine.explain_instance,
+#                 pd.DataFrame([raw_dict]),
+#                 predicted_eta
+#             )
+#         else:
+#             explanation = {
+#                 "predicted_time_minutes": predicted_eta,
+#                 "base_value_minutes": 25.4,
+#                 "net_impact_minutes": round(predicted_eta - 25.4, 1),
+#                 "attributions": [],
+#                 "delay_factors": [],
+#                 "speedup_factors": [],
+#                 "top_driver": None
+#             }
+#
+#         return {
+#             "estimated_delivery_minutes": predicted_eta,
+#             "explanation": explanation
+#         }
+#     except Exception as e:
+#         logger.exception("Explanation failed.")
+#         raise HTTPException(
+#             status_code=status.HTTP_400_BAD_REQUEST,
+#             detail=f"Explanation error: {str(e)}"
+#         )
+#
+#
+# @app.get("/explain/global", status_code=status.HTTP_200_OK)
+# async def get_global_explanations():
+#     """Return global SHAP feature importance rankings and summary statistics."""
+#     report_paths = [
+#         Path(__file__).resolve().parent / "reports" / "shap_global_importance.json",
+#         Path(__file__).resolve().parent / "artifacts" / "global_shap_importance.json",
+#     ]
+#     for rpath in report_paths:
+#         if rpath.exists():
+#             try:
+#                 with open(rpath, "r", encoding="utf-8") as f:
+#                     report = json.load(f)
+#                     if report.get("xai_engine") == "SHAP_PermutationExplainer_full_stacking":
+#                         return report
+#             except Exception:
+#                 pass
+#     return {
+#         "status": "success",
+#         "global_importance": get_default_global_importance(),
+#         "model_architecture": "Stacking Regressor (LightGBM + Random Forest -> Meta Decision Tree)"
+#     }
+#
+#
+# ── Evidently AI Monitoring & Data Drift Endpoints (Temporarily Disabled) ────
+#
+# @app.get("/monitoring/drift-summary", status_code=status.HTTP_200_OK)
+# async def monitoring_drift_summary():
+#     """Returns high-level summary of dataset and feature-level data drift."""
+#     try:
+#         summary = await asyncio.to_thread(get_cached_or_fresh_drift_summary)
+#         return summary
+#     except Exception as err:
+#         logger.exception("Failed to retrieve drift summary.")
+#         raise HTTPException(
+#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+#             detail=f"Drift analysis error: {str(err)}"
+#         )
+#
+#
+# @app.get("/monitoring/drift-report-html", response_class=HTMLResponse)
+# async def monitoring_drift_report_html():
+#     """Serves the interactive Evidently AI Data Drift HTML dashboard."""
+#     try:
+#         html_content = await asyncio.to_thread(get_drift_html_content)
+#         return HTMLResponse(content=html_content, status_code=status.HTTP_200_OK)
+#     except Exception as err:
+#         logger.exception("Failed to generate Evidently HTML report.")
+#         return HTMLResponse(
+#             content=f"<h3>Error loading Evidently report: {str(err)}</h3>",
+#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+#         )
+#
+#
+# @app.get("/monitoring/logs", status_code=status.HTTP_200_OK)
+# async def monitoring_logs(limit: int = Query(50, ge=1, le=500)):
+#     """Retrieves latest production inference requests logged to local CSV."""
+#     try:
+#         logs = await asyncio.to_thread(get_recent_inference_logs, limit)
+#         return {"total_returned": len(logs), "logs": logs}
+#     except Exception as err:
+#         logger.exception("Failed to read inference logs.")
+#         raise HTTPException(
+#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+#             detail=f"Error reading inference logs: {str(err)}"
+#         )
+#
+#
+# @app.post("/monitoring/refresh-report", status_code=status.HTTP_200_OK)
+# async def monitoring_refresh_report():
+#     """Forces an immediate re-evaluation of data drift using Evidently AI."""
+#     try:
+#         summary = await asyncio.to_thread(run_drift_analysis)
+#         return summary
+#     except Exception as err:
+#         logger.exception("Drift report refresh failed.")
+#         raise HTTPException(
+#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+#             detail=f"Refresh error: {str(err)}"
+#         )
