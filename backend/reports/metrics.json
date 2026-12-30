@@ -1,6 +1,6 @@
 {
-    "model_version": "14",
-    "evaluation_duration_seconds": 3.2561,
+    "model_version": "16",
+    "evaluation_duration_seconds": 3.0249,
     "train_MAE": 2.5475,
     "train_RMSE": 3.1595,
     "train_R2": 0.8853,

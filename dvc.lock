@@ -125,17 +125,13 @@ stages:
       size: 105774510
     - path: backend/src/models/model_evaluation.py
       hash: md5
-      md5: 17931cb228a736a22b474bfd5e378003
-      size: 17074
+      md5: b7b9a0a4b727cb7530568c2f74fcb550
+      size: 17554
     outs:
     - path: backend/reports/metrics.json
       hash: md5
-      md5: 3adeeff718ef0af6c9286f07fb63ce41
+      md5: 5b1c9afcf67518b9c8d9568f907a05a0
       size: 1004
-    - path: backend/reports/shap_global_importance.json
-      hash: md5
-      md5: 4f57bdeb2a29a49264b228314b035a9d
-      size: 5048
   model_diagnostics:
     cmd: python backend/src/models/model_diagnostics.py
     deps:
@@ -163,5 +159,5 @@ stages:
       nfiles: 1
     - path: backend/reports/diagnostics_metrics.json
       hash: md5
-      md5: f71aa6ab2f9e5e00faff4ce2a964ed2e
+      md5: 7a37ed2b662590fc7d957e4e29503540
       size: 348
